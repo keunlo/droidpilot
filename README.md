@@ -1,5 +1,7 @@
 # DroidPilot · 安卓驾驶舱
 
+<img src="assets/icon.png" width="96" align="right" alt="DroidPilot" />
+
 **一个程序，接管你的安卓设备。** USB 插上就能用，Wi-Fi 也能连；屏幕镜像、鼠标键盘远程控制、应用与文件管理、终端与日志、性能监控、系统工具，全在一个窗口里。
 
 Windows 是一个 70 多 MB 的单文件 `DroidPilot.exe`，macOS 是一个 `DroidPilot.app`。**不用装 Python、不用装 Android SDK、不用配 adb 环境变量**——adb 1.0.41 与 scrcpy 5.1 都已经打包在里面了。
