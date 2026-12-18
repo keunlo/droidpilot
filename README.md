@@ -6,7 +6,7 @@
 
 Windows 是一个 75.8 MB 的单文件 `DroidPilot.exe`，macOS 是一个 49 MB 的 `DroidPilot.app`（Apple Silicon）。**不用装 Python、不用装 Android SDK、不用配 adb 环境变量**——adb 1.0.41 与 scrcpy 5.1 都已经打包在里面了。
 
-当前版本：**v1.0.1**（在 v1.0.0 上补齐应用管理：真实图标、批量升级、批量推送）
+当前版本：**v1.0.2**（新增仿实体遥控器面板；修好 scrcpy 高性能模式在 Android 11 以下设备上起不来的问题）
 
 ![概览](docs/screenshots/01-dashboard.png)
 
@@ -41,8 +41,16 @@ Windows 是一个 75.8 MB 的单文件 `DroidPilot.exe`，macOS 是一个 49 MB 
 - 物理键盘映射：回车 / 退格 / Esc / 方向键直接发给手机，另有文本框批量输入
 - 快捷键条：返回 / 主页 / 多任务 / 电源 / 音量 / 亮度 / 媒体键 / 旋转 / 息屏唤醒 / 截图 / 录制 30 秒
 - **高清镜像（内置 scrcpy 5.1）**：H.264 硬解 30~60fps、**双指缩放与多点触控**、**声音转发**（Android 11+）、剪贴板同步、全屏启动、保持常亮
+- **遥控器面板（v1.0.2 新增）**：按键按实体遥控器的位置排——顶部电源/静音，中间方向键 + OK，下面返回/主页/菜单，再往下音量与频道；可以切三种布局：**电视遥控器**（带音量、频道、静音）、**媒体遥控器**（上一首/播放暂停/下一首）、**极简导航**（只留方向、确认、返回、主页，给手机/平板/车机）。发出去的是标准 Android keycode，和原装遥控同一个通道
+- **高清镜像起不来会说原因**：scrcpy 的报错落到 `图片目录\DroidPilot\logs\scrcpy-last.log`，界面也会直接回显最后几行；网络设备变 offline 会先自动重连再启动
 
 ![镜像控制](docs/screenshots/03-mirror.png)
+
+遥控器面板：电视遥控器 / 媒体遥控器 / 极简导航，三种布局随时切
+
+![遥控器·电视](docs/screenshots-mac/16-remote-pad-mac.png)
+
+![遥控器·媒体](docs/screenshots-mac/17-remote-pad-media-mac.png)
 
 ### 3. 应用与文件
 
@@ -103,7 +111,7 @@ v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位�
 | 平台 | 文件 | 大小 | 说明 |
 |---|---|---|---|
 | Windows 10/11 x64 | `DroidPilot.exe` | 75.8 MB | 双击即用，免安装、免依赖 |
-| macOS 11+（Apple Silicon / M 系列） | `DroidPilot-macOS-arm64-v1.0.1.zip` | 48.2 MB | 解压得 `DroidPilot.app`，拖进“应用程序”即用 |
+| macOS 11+（Apple Silicon / M 系列） | `DroidPilot-macOS-arm64-v1.0.2.zip` | 48.3 MB | 解压得 `DroidPilot.app`，拖进“应用程序”即用 |
 
 到 [Releases](../../releases) 里下载对应版本。
 
@@ -111,8 +119,8 @@ v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位�
 
 | 文件 | SHA256 |
 |---|---|
-| `DroidPilot.exe`（v1.0.1） | `B9838A41C758E9A468027126A4A2605692E712988D2C1E2FEAF83CB0F56D589C` |
-| `DroidPilot-macOS-arm64-v1.0.1.zip` | `DC426A5F2B7C8A325829DEAC9856ECB6F67903E14DC4D6C0F0CF9EE652A9E9C6` |
+| `DroidPilot.exe`（v1.0.2） | `1F8F52DC828E30C4BDCB7FB58BB7C7B15408844DCC9F8DAAD31C12148EEF9307` |
+| `DroidPilot-macOS-arm64-v1.0.2.zip` | `D0655B166B0E7E6DFF191517BE0116E9FF6EFD1DC93FF2222B1002A7E5FE9B7F` |
 
 **Windows**
 1. 下载 `DroidPilot.exe`，放到任意目录（不要放 C 盘根目录，避免权限问题）
@@ -120,7 +128,7 @@ v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位�
 3. 手机开 USB 调试，插线，手机上点"允许"
 
 **macOS（Apple Silicon）**
-1. 解压 `DroidPilot-macOS-arm64-v1.0.1.zip`，得到 `DroidPilot.app`，拖进“应用程序”
+1. 解压 `DroidPilot-macOS-arm64-v1.0.2.zip`，得到 `DroidPilot.app`，拖进“应用程序”
 2. 首次打开：在 Finder 里**右键 → 打开 → 再点“打开”**（一次即可，之后双击正常）
 3. 如果提示“已损坏，无法打开”（因为没买 Apple 开发者证书，只做了本地 ad-hoc 签名）：
 
@@ -301,6 +309,9 @@ A：先确认它真的在 5555 上监听（`adb connect IP:5555` 手动试一次
 **Q：镜像一卡一卡？**
 A：用的是兼容模式（截图流）。切右侧"高清镜像"，走 scrcpy 硬解，会顺得多。
 
+**Q：点了"启动窗口"没反应 / 闪一下就没了？**
+A：v1.0.2 起会自动判定：Android 11（API 30）以下没有音频采集通道，程序会自己加 `--no-audio` 只镜画面，并提示"本次不出声"。如果还起不来，看 `图片目录\DroidPilot\logs\scrcpy-last.log`（Windows）或 `~/Pictures/DroidPilot/logs/scrcpy-last.log`（macOS），界面也会把最后几行错误直接贴出来。最常见的原因是设备那边 adbd 掉了（电视盒子闲置久了会自己关），点一下该设备的"重连"再启动即可。
+
 **Q：提示"未知开发者/已损坏"？**
 A：程序没买商业代码签名证书。Windows 点"更多信息 → 仍要运行"；macOS 右键 → 打开，或执行 `xattr -dr com.apple.quarantine`。
 
@@ -316,6 +327,7 @@ A：内部迭代过多个版本，对外统一从 v1.0.0 起算。历史版本�
 
 | 版本 | 日期 | 内容 |
 |---|---|---|
+| v1.0.2 | 2026-12-19 | **仿实体遥控器面板**（电视 / 媒体 / 极简三种布局，标准 keycode）；**修复 scrcpy 高性能模式**：Android 11 以下自动 `--no-audio`（原来会因为音频通道 EPIPE 直接起不来）、启动失败把真实错误回显到界面并写日志、网络设备 offline 先自动重连、scrcpy 复用本程序的 adb；方向键改用 ↑↓←→ 修掉字体缺字方块；exe 补版本资源 |
 | v1.0.1 | 2026-12-19 | 应用管理补齐三项：**真实应用图标**（APK 内 arsc/manifest 解析，含自适应图标与拆分包）、**本地版本比对 + 一键批量升级**、**APK 批量推送到多台设备**（签名可验证才推）。附带：图标缓存与清理、本地 APK 目录设置、安装错误人话翻译 |
 | v1.0.0 | 2026-12-18 | 首个对外正式版：10 个功能页、USB/Wi-Fi 双通道、设备簿自动上线与 MAC 找回、局域网直扫、镜像双击/长按/拖动/全屏、内置 scrcpy 高清镜像与声音转发；同时提供 Windows x64 单文件与 macOS arm64 应用包 |
 
