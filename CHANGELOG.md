@@ -4,6 +4,13 @@
 
 首个对外正式版本。内部迭代合并为主题版本号，之前的版本不对外发布。
 
+### 平台
+- Windows 10/11 x64：单文件 `DroidPilot.exe`（75.5 MB），免安装
+- macOS 11+ Apple Silicon：`DroidPilot-macOS-arm64-v1.0.0.zip`（48 MB），内含 `DroidPilot.app`
+- 两端都把 adb 1.0.41（platform-tools 37.0.3）与 scrcpy 5.1 打进包里，用户不用装 SDK / brew
+
+首个对外正式版本。内部迭代合并为主题版本号，之前的版本不对外发布。
+
 ### 连接
 - USB 设备自动发现与状态区分（device / unauthorized / offline）
 - Wi-Fi 直连、一键切换无线调试（`adb tcpip`）、设备 IP 自动探测

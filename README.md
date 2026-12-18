@@ -4,7 +4,7 @@
 
 **一个程序，接管你的安卓设备。** USB 插上就能用，Wi-Fi 也能连；屏幕镜像、鼠标键盘远程控制、应用与文件管理、终端与日志、性能监控、系统工具，全在一个窗口里。
 
-Windows 是一个 70 多 MB 的单文件 `DroidPilot.exe`，macOS 是一个 `DroidPilot.app`。**不用装 Python、不用装 Android SDK、不用配 adb 环境变量**——adb 1.0.41 与 scrcpy 5.1 都已经打包在里面了。
+Windows 是一个 75 MB 的单文件 `DroidPilot.exe`，macOS 是一个 48 MB 的 `DroidPilot.app`（Apple Silicon）。**不用装 Python、不用装 Android SDK、不用配 adb 环境变量**——adb 1.0.41 与 scrcpy 5.1 都已经打包在里面了。
 
 当前版本：**v1.0.0**（首个对外正式版）
 
@@ -87,22 +87,38 @@ Windows 是一个 70 多 MB 的单文件 `DroidPilot.exe`，macOS 是一个 `Dro
 
 ## 二、下载与运行
 
-| 平台 | 文件 | 说明 |
-|---|---|---|
-| Windows 10/11 x64 | `DroidPilot.exe` | 双击即用，免安装、免依赖 |
-| macOS (Apple Silicon / Intel) | `DroidPilot.app` | 双击即用；首次打开若被 Gatekeeper 拦，右键 → 打开 |
+| 平台 | 文件 | 大小 | 说明 |
+|---|---|---|---|
+| Windows 10/11 x64 | `DroidPilot.exe` | 75.5 MB | 双击即用，免安装、免依赖 |
+| macOS 11+（Apple Silicon / M 系列） | `DroidPilot-macOS-arm64-v1.0.0.zip` | 48 MB | 解压得 `DroidPilot.app`，拖进“应用程序”即用 |
 
 到 [Releases](../../releases) 里下载对应版本。
+
+**校验值**（下载后可比对，确认没被篡改）
+
+| 文件 | SHA256 |
+|---|---|
+| `DroidPilot.exe` | `665AA7AB2AF39E23AA73CFEF1189281C70F14AF14DBA9945E0100882F924FEAB` |
+| `DroidPilot-macOS-arm64-v1.0.0.zip` | `1F1C1F1D738739D4D0F8530810AF8D0465CA97C6E2B5B128D547E85F9D81DD92` |
 
 **Windows**
 1. 下载 `DroidPilot.exe`，放到任意目录（不要放 C 盘根目录，避免权限问题）
 2. 双击，等 3~5 秒自解压启动
 3. 手机开 USB 调试，插线，手机上点"允许"
 
-**macOS**
-1. 解压得到 `DroidPilot.app`，拖进"应用程序"
-2. 首次打开：右键 → 打开 → 再点"打开"（一次即可）
-3. 如果提示"已损坏"：终端执行 `xattr -dr com.apple.quarantine /Applications/DroidPilot.app`
+**macOS（Apple Silicon）**
+1. 解压 `DroidPilot-macOS-arm64-v1.0.0.zip`，得到 `DroidPilot.app`，拖进“应用程序”
+2. 首次打开：在 Finder 里**右键 → 打开 → 再点“打开”**（一次即可，之后双击正常）
+3. 如果提示“已损坏，无法打开”（因为没买 Apple 开发者证书，只做了本地 ad-hoc 签名）：
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/DroidPilot.app
+   open /Applications/DroidPilot.app
+   ```
+
+4. 首次连手机会弹系统授权（允许程序访问设备），点允许；手机端记得勾“始终允许使用这台计算机进行调试”
+
+> macOS 版目前只提供 **arm64（Apple Silicon / M1~M4）**。Intel Mac 未打包。
 
 **手机侧准备**
 1. 设置 → 关于手机 → 连点"版本号"7 次，打开开发者选项
@@ -110,7 +126,63 @@ Windows 是一个 70 多 MB 的单文件 `DroidPilot.exe`，macOS 是一个 `Dro
 3. USB 连接后在手机上勾选"始终允许使用这台计算机进行调试"
 4. 想脱离数据线：先 USB 连上 → 连接页点"自动获取 IP" → "切换为无线调试"
 
-**只想看界面**：`DroidPilot.exe --demo` 进演示模式，不需要任何设备。
+**只想看界面**：Windows 用 `DroidPilot.exe --demo`，macOS 用 `/Applications/DroidPilot.app/Contents/MacOS/DroidPilot --demo`，进演示模式，不需要任何设备。
+
+---
+
+### macOS 版实拍（DroidPilot.app，Apple Silicon）
+
+同一套界面在 macOS 上跑，红黄绿窗口灯、PingFang 中文字形、深浅主题都按系统规范走。以下截图全部取自 **v1.0.0 正式打包的 `.app`**（不是源码直跑）。
+
+概览页：设备信息、电量存储、快捷操作一屏看完
+
+![mac 概览](docs/screenshots-mac/01-dashboard-mac.png)
+
+连接页：USB 与 Wi-Fi 设备同列，状态、型号、类型一眼分清（这张是 Mac 上插着真机的实拍）
+
+![mac 连接（真机）](docs/screenshots-mac/12-real-device-mac.png)
+
+镜像控制：内置 scrcpy 5.1 直接可用，无需 `brew install scrcpy`
+
+![mac 镜像](docs/screenshots-mac/03-mirror-mac.png)
+
+应用管理、文件管理
+
+![mac 应用](docs/screenshots-mac/04-apps-mac.png)
+
+![mac 文件](docs/screenshots-mac/05-files-mac.png)
+
+终端、日志、性能
+
+![mac 终端](docs/screenshots-mac/06-shell-mac.png)
+
+![mac 日志](docs/screenshots-mac/07-logcat-mac.png)
+
+![mac 性能](docs/screenshots-mac/08-perf-mac.png)
+
+工具箱、设置（含内嵌 adb / scrcpy 路径与版本）
+
+![mac 工具箱](docs/screenshots-mac/09-tools-mac.png)
+
+![mac 设置](docs/screenshots-mac/10-settings-mac.png)
+
+深色模式
+
+![mac 深色](docs/screenshots-mac/11-dark-mirror-mac.png)
+
+**macOS 侧实测记录（v1.0.0 打包产物，Apple Silicon / macOS 27.2）**
+
+| 项目 | 结果 |
+|---|---|
+| 十页界面自检 | 10 页 / 104 个按钮全点一遍，**0 处文字截断、0 个运行时异常** |
+| 内置 adb | 37.0.3（`adb 1.0.41`），打包在 `.app` 内，解包即用 |
+| 内置 scrcpy | 5.1 aarch64，镜像页显示“程序内置副本 · 可用” |
+| 真机 e2e（USB） | MI 9 / Android 15 / 1080×2340：取帧 15 KB / 294 ms（约 3.3 fps）、tap / drag / HOME 注入全部 OK |
+| 拖动跟手 | `input motionevent` 可用（Android 10+ 逐帧注入） |
+| 镜像交互 | 单击 / 双击 / 长按 650 ms / 拖动 / 滚轮 / F11 全屏 |
+| 退出 | 关闭窗口退出码 0，无残留进程 |
+
+> 说明：镜像里如果是全黑画面，先确认手机自己亮着屏——`adb exec-out screencap` 拿到黑屏时，程序只会忠实显示黑屏，不会伪造画面。
 
 ---
 
@@ -228,7 +300,7 @@ A：内部迭代过多个版本，对外统一从 v1.0.0 起算。历史版本�
 
 | 版本 | 日期 | 内容 |
 |---|---|---|
-| v1.0.0 | 2026-12-18 | 首个对外正式版：10 个功能页、USB/Wi-Fi 双通道、设备簿自动上线与 MAC 找回、局域网直扫、镜像双击/长按/拖动/全屏、内置 scrcpy 高清镜像与声音转发 |
+| v1.0.0 | 2026-12-18 | 首个对外正式版：10 个功能页、USB/Wi-Fi 双通道、设备簿自动上线与 MAC 找回、局域网直扫、镜像双击/长按/拖动/全屏、内置 scrcpy 高清镜像与声音转发；同时提供 Windows x64 单文件与 macOS arm64 应用包 |
 
 详细变更见 [CHANGELOG.md](CHANGELOG.md)。
 
