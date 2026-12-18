@@ -52,8 +52,6 @@ Windows 是一个 75.8 MB 的单文件 `DroidPilot.exe`，macOS 是一个 49 MB 
 - **批量推送（一个 APK 推到多台设备）**：左边勾要推的包，右边勾要推的设备（USB 与 Wi-Fi 设备同列），一次跑完；**只推签名可验证的包**，本机从未装过的包默认跳过（视为来源不明），想装要自己手动打开开关
 - 文件：目录浏览、上传、下载、新建文件夹、重命名、删除，文件夹优先排序，路径可手输
 
-![应用管理](docs/screenshots/04-apps.png)
-
 v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位，中文名也从包里读出来（不是包名截断）
 
 ![应用管理·真实图标](docs/screenshots-mac/13-apps-icons-mac.png)
@@ -113,8 +111,8 @@ v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位�
 
 | 文件 | SHA256 |
 |---|---|
-| `DroidPilot.exe`（v1.0.1） | `6FB4E5B23E867C3BF232528D600EE6C085335816761E173E1214A76EB14A7A34` |
-| `DroidPilot-macOS-arm64-v1.0.1.zip` | `43E1DE70519EE5E06C59D73727ABAB4A56564F1D288B623A841104D9E2CFF728` |
+| `DroidPilot.exe`（v1.0.1） | `B9838A41C758E9A468027126A4A2605692E712988D2C1E2FEAF83CB0F56D589C` |
+| `DroidPilot-macOS-arm64-v1.0.1.zip` | `DC426A5F2B7C8A325829DEAC9856ECB6F67903E14DC4D6C0F0CF9EE652A9E9C6` |
 
 **Windows**
 1. 下载 `DroidPilot.exe`，放到任意目录（不要放 C 盘根目录，避免权限问题）
