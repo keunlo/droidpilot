@@ -4,9 +4,9 @@
 
 **一个程序，接管你的安卓设备。** USB 插上就能用，Wi-Fi 也能连；屏幕镜像、鼠标键盘远程控制、应用与文件管理、终端与日志、性能监控、系统工具，全在一个窗口里。
 
-Windows 是一个 75 MB 的单文件 `DroidPilot.exe`，macOS 是一个 48 MB 的 `DroidPilot.app`（Apple Silicon）。**不用装 Python、不用装 Android SDK、不用配 adb 环境变量**——adb 1.0.41 与 scrcpy 5.1 都已经打包在里面了。
+Windows 是一个 75.8 MB 的单文件 `DroidPilot.exe`，macOS 是一个 49 MB 的 `DroidPilot.app`（Apple Silicon）。**不用装 Python、不用装 Android SDK、不用配 adb 环境变量**——adb 1.0.41 与 scrcpy 5.1 都已经打包在里面了。
 
-当前版本：**v1.0.0**（首个对外正式版）
+当前版本：**v1.0.1**（在 v1.0.0 上补齐应用管理：真实图标、批量升级、批量推送）
 
 ![概览](docs/screenshots/01-dashboard.png)
 
@@ -47,9 +47,24 @@ Windows 是一个 75 MB 的单文件 `DroidPilot.exe`，macOS 是一个 48 MB �
 ### 3. 应用与文件
 
 - 应用：用户/系统筛选、搜索、安装（含 split 多包）、卸载、强制停止、清数据、启动、禁用/启用、**把手机里已装的 APK 导出到电脑**
+- **真实应用图标**：直接解析 APK 里的 `resources.arsc` + 二进制 `AndroidManifest.xml`，取应用自己的 launcher 图标（优先 xxxhdpi/xxhdpi，自适应图标会取前景层，拆分包会去 split 里找），中文应用名也从包里读出来。全程离线，不查商店、不联网；解析结果缓存在本地，第二次打开是秒开
+- **检查升级（本地版本比对）**：指定一个放 APK 的目录，程序把「本地包版本」和「设备上已装版本」逐条比，标成 可升级 / 新装 / 已最新 / 降级 / 包损坏，默认只勾可升级和新装，一键批量装完；安装前再验一次签名，失败原因翻译成人话（签名不一致、缺 split 分片、存储不足、系统版本不匹配……）
+- **批量推送（一个 APK 推到多台设备）**：左边勾要推的包，右边勾要推的设备（USB 与 Wi-Fi 设备同列），一次跑完；**只推签名可验证的包**，本机从未装过的包默认跳过（视为来源不明），想装要自己手动打开开关
 - 文件：目录浏览、上传、下载、新建文件夹、重命名、删除，文件夹优先排序，路径可手输
 
 ![应用管理](docs/screenshots/04-apps.png)
+
+v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位，中文名也从包里读出来（不是包名截断）
+
+![应用管理·真实图标](docs/screenshots-mac/13-apps-icons-mac.png)
+
+检查升级：本地目录 8 个包与设备逐条比对，可升级/新装自动勾选，签名不过的一律拦下
+
+![检查升级](docs/screenshots-mac/14-upgrade-mac.png)
+
+批量推送：一个 APK 可以一次推到勾选的多台设备，未签名与来源不明的包不进设备
+
+![批量推送](docs/screenshots-mac/15-push-mac.png)
 
 ![文件管理](docs/screenshots/05-files.png)
 
@@ -89,8 +104,8 @@ Windows 是一个 75 MB 的单文件 `DroidPilot.exe`，macOS 是一个 48 MB �
 
 | 平台 | 文件 | 大小 | 说明 |
 |---|---|---|---|
-| Windows 10/11 x64 | `DroidPilot.exe` | 75.5 MB | 双击即用，免安装、免依赖 |
-| macOS 11+（Apple Silicon / M 系列） | `DroidPilot-macOS-arm64-v1.0.0.zip` | 48 MB | 解压得 `DroidPilot.app`，拖进“应用程序”即用 |
+| Windows 10/11 x64 | `DroidPilot.exe` | 75.8 MB | 双击即用，免安装、免依赖 |
+| macOS 11+（Apple Silicon / M 系列） | `DroidPilot-macOS-arm64-v1.0.1.zip` | 48.2 MB | 解压得 `DroidPilot.app`，拖进“应用程序”即用 |
 
 到 [Releases](../../releases) 里下载对应版本。
 
@@ -98,8 +113,8 @@ Windows 是一个 75 MB 的单文件 `DroidPilot.exe`，macOS 是一个 48 MB �
 
 | 文件 | SHA256 |
 |---|---|
-| `DroidPilot.exe` | `665AA7AB2AF39E23AA73CFEF1189281C70F14AF14DBA9945E0100882F924FEAB` |
-| `DroidPilot-macOS-arm64-v1.0.0.zip` | `1F1C1F1D738739D4D0F8530810AF8D0465CA97C6E2B5B128D547E85F9D81DD92` |
+| `DroidPilot.exe`（v1.0.1） | `6FB4E5B23E867C3BF232528D600EE6C085335816761E173E1214A76EB14A7A34` |
+| `DroidPilot-macOS-arm64-v1.0.1.zip` | `43E1DE70519EE5E06C59D73727ABAB4A56564F1D288B623A841104D9E2CFF728` |
 
 **Windows**
 1. 下载 `DroidPilot.exe`，放到任意目录（不要放 C 盘根目录，避免权限问题）
@@ -107,7 +122,7 @@ Windows 是一个 75 MB 的单文件 `DroidPilot.exe`，macOS 是一个 48 MB �
 3. 手机开 USB 调试，插线，手机上点"允许"
 
 **macOS（Apple Silicon）**
-1. 解压 `DroidPilot-macOS-arm64-v1.0.0.zip`，得到 `DroidPilot.app`，拖进“应用程序”
+1. 解压 `DroidPilot-macOS-arm64-v1.0.1.zip`，得到 `DroidPilot.app`，拖进“应用程序”
 2. 首次打开：在 Finder 里**右键 → 打开 → 再点“打开”**（一次即可，之后双击正常）
 3. 如果提示“已损坏，无法打开”（因为没买 Apple 开发者证书，只做了本地 ad-hoc 签名）：
 
@@ -226,6 +241,9 @@ Windows 是一个 75 MB 的单文件 `DroidPilot.exe`，macOS 是一个 48 MB �
 - **多点触控只在高清镜像（scrcpy）里有**，兼容模式是单点
 - **没有 root 能力**：不做提权、不做分区操作、不绕锁屏
 - **不做批量群控**：一台一台来，没有多机同步操作
+- **首次抓图标慢**：要取图标就得把整包从手机拉到电脑，46 个三方应用第一次约 2 分钟（Wi-Fi 更久），之后走本地缓存秒开；不想等可以只筛某个应用再看
+- **拆分包（split APK）不能单独安装**：从手机里导出的 base 包缺 split，安装会报 `INSTALL_FAILED_MISSING_SPLIT`，程序会明确告诉你原因，请用完整包
+- **批量推送只保证"包是签过名的"**：签名能证明包没被改过，但证明不了来源可信；装第三方来源的包请自己判断
 - **没有 iOS 支持**，也不打算有
 - 首次启动有 3~5 秒自解压时间（单文件打包的代价）
 - 签名是自签的，Windows SmartScreen / macOS Gatekeeper 会提示"未知开发者"，属于正常现象
@@ -245,7 +263,7 @@ Windows 是一个 75 MB 的单文件 `DroidPilot.exe`，macOS 是一个 48 MB �
 - 监控他人行踪、窃取聊天记录、相册、账号密码
 - 在未经许可的设备上安装、卸载、清数据
 
-**风险自担**：本程序直接调用 adb 与 scrcpy，你输入的每一条命令、每一次"清数据/卸载/重启到 Bootloader/改分辨率"都会**立即真实执行**。改 DPI、改分辨率可能导致设备黑屏或无法操作（可用"恢复默认"救回，但极端情况需进 Recovery）；重启到 Bootloader 后部分设备会清空数据。**因使用本程序造成的设备损坏、数据丢失、业务中断、法律纠纷，作者不承担任何责任。** 重要设备请先备份。
+**风险自担**：本程序直接调用 adb 与 scrcpy，你输入的每一条命令、每一次"清数据/卸载/重启到 Bootloader/改分辨率"都会**立即真实执行**。批量推送与批量升级会真的把 APK 装进勾选的设备，清数据/卸载/改 DPI 都是即时生效的不可逆操作。改 DPI、改分辨率可能导致设备黑屏或无法操作（可用"恢复默认"救回，但极端情况需进 Recovery）；重启到 Bootloader 后部分设备会清空数据。**因使用本程序造成的设备损坏、数据丢失、业务中断、法律纠纷，作者不承担任何责任。** 重要设备请先备份。
 
 **无担保**：软件按"现状"提供，不承诺适用于任何特定用途，不承诺无缺陷。
 
@@ -300,6 +318,7 @@ A：内部迭代过多个版本，对外统一从 v1.0.0 起算。历史版本�
 
 | 版本 | 日期 | 内容 |
 |---|---|---|
+| v1.0.1 | 2026-12-19 | 应用管理补齐三项：**真实应用图标**（APK 内 arsc/manifest 解析，含自适应图标与拆分包）、**本地版本比对 + 一键批量升级**、**APK 批量推送到多台设备**（签名可验证才推）。附带：图标缓存与清理、本地 APK 目录设置、安装错误人话翻译 |
 | v1.0.0 | 2026-12-18 | 首个对外正式版：10 个功能页、USB/Wi-Fi 双通道、设备簿自动上线与 MAC 找回、局域网直扫、镜像双击/长按/拖动/全屏、内置 scrcpy 高清镜像与声音转发；同时提供 Windows x64 单文件与 macOS arm64 应用包 |
 
 详细变更见 [CHANGELOG.md](CHANGELOG.md)。
