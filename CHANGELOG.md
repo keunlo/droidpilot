@@ -1,5 +1,38 @@
 # 更新日志
 
+## v1.0.4 — 2026-12-19
+
+只改一件事：装 APK 变回"拖进去就行"。
+
+### 新增
+
+- **全窗口拖放**：APK 拖到窗口任意位置（表格、日志、空白处都行），整窗亮虚线框并提示"松手就装到 <设备名>"，松手即装，不再二次确认。
+- **批量排队**：一次拖多个 APK，按顺序装，单个失败不中断后续。
+- **容器自动拆包**：`base.apk + split_config.*.apk` 文件夹、`.apks` / `.xapk` / `.apkm` / `.zip` 直接拖，程序自解包并按包名合成 split 组一起装（base 包优先当标题）。
+- **拖到图标上就装**：Windows 把 APK 拖到 `DroidPilot.exe`，macOS 拖到 `DroidPilot.app`；命令行 `DroidPilot.exe 某应用.apk` 同样生效。
+- **失败码中文化**：20 条 adb 错误翻译成人话并给动作；`INSTALL_FAILED_TEST_ONLY` 自动补 `-t`、`INSTALL_FAILED_VERSION_DOWNGRADE` 自动补 `-d` 重试一次。
+
+### 改进
+
+- 应用管理页顶部常驻引导条 + "选择文件"按钮；文件过滤扩到 `apk/apks/xapk/apkm`，记住上次目录。
+- 应用列表版本列加宽到 168px，长版本号不再截断（悬停看全）。
+- 启动时优先接回上次使用的那台设备（多设备场景不用每次重选）。
+- 安装等待超 1 秒显示"已等待 N 秒 · 手机上如有弹窗请点「允许」"；单包安装改用忙碌进度条。
+- 浮层三态分样式：只有"可放置"态压暗界面，装中/装完只留卡片，避免误以为卡死。
+
+### 修复
+
+- 概览页设备信息长期显示 `Android ?`：属性加载判断用错了字段（`ro.product.model` 由 `adb devices -l` 自带，导致永不加载），改用 `ro.build.version.release`。
+- 概览页重填信息时旧标签残留叠字（先 `setParent(None)` 再 `deleteLater()`）。
+- 设备信息占位符 `?` 改为 `…` / `—`，不再像坏设备。
+
+### 校验
+
+| 文件 | SHA256 |
+|---|---|
+| `DroidPilot.exe` | `A191F51575EDCB88B6F1AEFC54050309C8D3BA11D9DE9B5DD9A88BC80DB28CA8` |
+| `DroidPilot-macOS-arm64-v1.0.4.zip` | `A24D783AA1953B8A825F2DEAC28293741A0D631B0A546FAAF63B94A2AD1AF3A7` |
+
 ## v1.0.3 — 2026-12-19
 
 只修一件事：高性能模式点了只弹一个黑窗、没有画面。
