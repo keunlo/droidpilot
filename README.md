@@ -128,8 +128,8 @@ v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位�
 
 | 平台 | 文件 | 大小 | 说明 |
 |---|---|---|---|
-| Windows 10/11 x64 | `DroidPilot.exe`（v1.0.4） | 75.9 MB | 双击即用，免安装、免依赖 |
-| macOS 11+（Apple Silicon / M 系列） | `DroidPilot-macOS-arm64-v1.0.4.zip` | 47.9 MB | 解压得 `DroidPilot.app`，拖进“应用程序”即用（支持把 APK 拖到 app 图标上直接安装） |
+| Windows 10/11 x64 | `DroidPilot.exe`（v1.0.4） | 75.8 MB | 双击即用，免安装、免依赖 |
+| macOS 11+（Apple Silicon / M 系列） | `DroidPilot-macOS-arm64-v1.0.4.zip` | 47.8 MB | 解压得 `DroidPilot.app`，拖进“应用程序”即用（支持把 APK 拖到 app 图标上直接安装） |
 
 到 [Releases](../../releases) 里下载对应版本。
 
