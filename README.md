@@ -6,7 +6,7 @@
 
 Windows 是一个 75.8 MB 的单文件 `DroidPilot.exe`，macOS 是一个 49 MB 的 `DroidPilot.app`（Apple Silicon）。**不用装 Python、不用装 Android SDK、不用配 adb 环境变量**——adb 1.0.41 与 scrcpy 5.1 都已经打包在里面了。
 
-当前版本：**v1.0.2**（新增仿实体遥控器面板；修好 scrcpy 高性能模式在 Android 11 以下设备上起不来的问题）
+当前版本：**v1.0.3**（高性能模式修复版：不再弹黑窗、设备 adb 通道卡死会拦下并说明原因、新增「修复连接」一键重启设备 adb 服务）
 
 ![概览](docs/screenshots/01-dashboard.png)
 
@@ -110,8 +110,8 @@ v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位�
 
 | 平台 | 文件 | 大小 | 说明 |
 |---|---|---|---|
-| Windows 10/11 x64 | `DroidPilot.exe` | 75.8 MB | 双击即用，免安装、免依赖 |
-| macOS 11+（Apple Silicon / M 系列） | `DroidPilot-macOS-arm64-v1.0.2.zip` | 48.3 MB | 解压得 `DroidPilot.app`，拖进“应用程序”即用 |
+| Windows 10/11 x64 | `DroidPilot.exe`（v1.0.3） | 75.8 MB | 双击即用，免安装、免依赖 |
+| macOS 11+（Apple Silicon / M 系列） | `DroidPilot-macOS-arm64-v1.0.2.zip` | 48.3 MB | 解压得 `DroidPilot.app`，拖进“应用程序”即用（mac 版本次未重构建：黑窗是 Windows 控制台特有的问题，mac 上不存在） |
 
 到 [Releases](../../releases) 里下载对应版本。
 
@@ -119,7 +119,7 @@ v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位�
 
 | 文件 | SHA256 |
 |---|---|
-| `DroidPilot.exe`（v1.0.2） | `1F8F52DC828E30C4BDCB7FB58BB7C7B15408844DCC9F8DAAD31C12148EEF9307` |
+| `DroidPilot.exe`（v1.0.3） | `0A1D2C4171C60B3C0BAD727927A1C8E21C34C59FBCC9D02771EC0A5532D32692` |
 | `DroidPilot-macOS-arm64-v1.0.2.zip` | `D0655B166B0E7E6DFF191517BE0116E9FF6EFD1DC93FF2222B1002A7E5FE9B7F` |
 
 **Windows**
@@ -310,7 +310,7 @@ A：先确认它真的在 5555 上监听（`adb connect IP:5555` 手动试一次
 A：用的是兼容模式（截图流）。切右侧"高清镜像"，走 scrcpy 硬解，会顺得多。
 
 **Q：点了"启动窗口"没反应 / 闪一下就没了？**
-A：v1.0.2 起会自动判定：Android 11（API 30）以下没有音频采集通道，程序会自己加 `--no-audio` 只镜画面，并提示"本次不出声"。如果还起不来，看 `图片目录\DroidPilot\logs\scrcpy-last.log`（Windows）或 `~/Pictures/DroidPilot/logs/scrcpy-last.log`（macOS），界面也会把最后几行错误直接贴出来。最常见的原因是设备那边 adbd 掉了（电视盒子闲置久了会自己关），点一下该设备的"重连"再启动即可。
+A：v1.0.3 起启动前会先测一次设备的 adb 文件通道（8 秒）。通道卡死就不启动，界面直接写"设备文件通道卡死 · 高性能模式已拦下"，不会再出现一个没有画面的黑窗。处理顺序：① 点右侧 **修复连接**（自动重启设备 adb 服务并重连）；② 不行就在电视/手机上把「网络调试 / USB 调试」关掉再打开；③ 还不行就断电重启设备——adbd 的 sync 服务卡死只有设备侧重启能清干净；④ 不要同时开两个 DroidPilot 窗口点启动，两个实例会抢着把服务端推到设备同一个路径，互相截断。日志仍在 `图片目录\DroidPilot\logs\scrcpy-last.log`（Windows）或 `~/Pictures/DroidPilot/logs/scrcpy-last.log`（macOS），失败时会自动把最后几行贴到界面上。Android 11（API 30）以下没有音频采集通道，程序会自动加 `--no-audio` 只镜画面。
 
 **Q：提示"未知开发者/已损坏"？**
 A：程序没买商业代码签名证书。Windows 点"更多信息 → 仍要运行"；macOS 右键 → 打开，或执行 `xattr -dr com.apple.quarantine`。
@@ -327,6 +327,7 @@ A：内部迭代过多个版本，对外统一从 v1.0.0 起算。历史版本�
 
 | 版本 | 日期 | 内容 |
 |---|---|---|
+| v1.0.3 | 2026-12-19 | **高性能模式修复**：scrcpy 改用 `CREATE_NO_WINDOW` 启动，不再甩出黑色控制台窗口；启动前 8 秒探测设备 adb 文件通道，卡死就拦下并说明原因（不再黑窗干等）；启动前先删设备上的旧服务端，避开老 ROM 覆盖写卡死；12s + 15s 两段查窗口，27 秒仍无窗口自动收掉并回显日志；已在运行时不再重复启动第二个窗口；新增「修复连接」一键重启设备 adb 服务并重连 |
 | v1.0.2 | 2026-12-19 | **仿实体遥控器面板**（电视 / 媒体 / 极简三种布局，标准 keycode）；**修复 scrcpy 高性能模式**：Android 11 以下自动 `--no-audio`（原来会因为音频通道 EPIPE 直接起不来）、启动失败把真实错误回显到界面并写日志、网络设备 offline 先自动重连、scrcpy 复用本程序的 adb；方向键改用 ↑↓←→ 修掉字体缺字方块；exe 补版本资源 |
 | v1.0.1 | 2026-12-19 | 应用管理补齐三项：**真实应用图标**（APK 内 arsc/manifest 解析，含自适应图标与拆分包）、**本地版本比对 + 一键批量升级**、**APK 批量推送到多台设备**（签名可验证才推）。附带：图标缓存与清理、本地 APK 目录设置、安装错误人话翻译 |
 | v1.0.0 | 2026-12-18 | 首个对外正式版：10 个功能页、USB/Wi-Fi 双通道、设备簿自动上线与 MAC 找回、局域网直扫、镜像双击/长按/拖动/全屏、内置 scrcpy 高清镜像与声音转发；同时提供 Windows x64 单文件与 macOS arm64 应用包 |
