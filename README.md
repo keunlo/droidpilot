@@ -4,9 +4,9 @@
 
 **一个程序，接管你的安卓设备。** USB 插上就能用，Wi-Fi 也能连；屏幕镜像、鼠标键盘远程控制、应用与文件管理、终端与日志、性能监控、系统工具，全在一个窗口里。
 
-Windows 是一个 75.8 MB 的单文件 `DroidPilot.exe`，macOS 是一个 49 MB 的 `DroidPilot.app`（Apple Silicon）。**不用装 Python、不用装 Android SDK、不用配 adb 环境变量**——adb 1.0.41 与 scrcpy 5.1 都已经打包在里面了。
+Windows 是一个 75.8 MB 的单文件 `DroidPilot.exe`，macOS 是一个 47.8 MB 的 `DroidPilot.app`（Apple Silicon）。**不用装 Python、不用装 Android SDK、不用配 adb 环境变量**——adb 1.0.41 与 scrcpy 5.1 都已经打包在里面了。
 
-当前版本：**v1.0.3**（高性能模式修复版：不再弹黑窗、设备 adb 通道卡死会拦下并说明原因、新增「修复连接」一键重启设备 adb 服务）
+当前版本：**v1.0.3**（高性能模式修复版：不再弹黑窗、设备 adb 通道卡死会拦下并说明原因、新增「修复连接」一键重启设备 adb 服务；macOS 包同日重构建，修掉了 mac 上高性能模式被自身拦下、概览页读不到机型信息、打包版不用内置 adb 三处问题）
 
 ![概览](docs/screenshots/01-dashboard.png)
 
@@ -111,7 +111,7 @@ v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位�
 | 平台 | 文件 | 大小 | 说明 |
 |---|---|---|---|
 | Windows 10/11 x64 | `DroidPilot.exe`（v1.0.3） | 75.8 MB | 双击即用，免安装、免依赖 |
-| macOS 11+（Apple Silicon / M 系列） | `DroidPilot-macOS-arm64-v1.0.2.zip` | 48.3 MB | 解压得 `DroidPilot.app`，拖进“应用程序”即用（mac 版本次未重构建：黑窗是 Windows 控制台特有的问题，mac 上不存在） |
+| macOS 11+（Apple Silicon / M 系列） | `DroidPilot-macOS-arm64-v1.0.3.zip` | 47.8 MB | 解压得 `DroidPilot.app`，拖进“应用程序”即用（同版本重构建：mirror 守卫、内置 adb/scrcpy 优先、概览页机型信息完整） |
 
 到 [Releases](../../releases) 里下载对应版本。
 
@@ -120,7 +120,7 @@ v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位�
 | 文件 | SHA256 |
 |---|---|
 | `DroidPilot.exe`（v1.0.3） | `0A1D2C4171C60B3C0BAD727927A1C8E21C34C59FBCC9D02771EC0A5532D32692` |
-| `DroidPilot-macOS-arm64-v1.0.2.zip` | `D0655B166B0E7E6DFF191517BE0116E9FF6EFD1DC93FF2222B1002A7E5FE9B7F` |
+| `DroidPilot-macOS-arm64-v1.0.3.zip` | `0AF81F6827D830FA65CB7A027C4D0F627D8D499F7E73D2D52D228D1372855ECE` |
 
 **Windows**
 1. 下载 `DroidPilot.exe`，放到任意目录（不要放 C 盘根目录，避免权限问题）
@@ -128,7 +128,7 @@ v1.0.1 的应用管理：真机 46 个三方应用，图标 46/46 全部到位�
 3. 手机开 USB 调试，插线，手机上点"允许"
 
 **macOS（Apple Silicon）**
-1. 解压 `DroidPilot-macOS-arm64-v1.0.2.zip`，得到 `DroidPilot.app`，拖进“应用程序”
+1. 解压 `DroidPilot-macOS-arm64-v1.0.3.zip`，得到 `DroidPilot.app`，拖进“应用程序”
 2. 首次打开：在 Finder 里**右键 → 打开 → 再点“打开”**（一次即可，之后双击正常）
 3. 如果提示“已损坏，无法打开”（因为没买 Apple 开发者证书，只做了本地 ad-hoc 签名）：
 
