@@ -59,7 +59,7 @@ Windows 是一个 75.8 MB 的单文件 `DroidPilot.exe`，macOS 是一个 47.8 M
 ![拖入窗口](docs/screenshots-mac/19-drop-highlight-mac.png)
 
 - **一次拖多个**：排队装，前一个失败不影响后面
-- **拖动时**：`base.apk + split_config.*.apk` 的文件夹、`.apks`、`.xapk`、`.apkm`、`.zip` 都能直接拖，程序自己解包，按包名把分片合成一组一起装
+- **拆分包也认**：`base.apk + split_config.*.apk` 的文件夹、`.apks`、`.xapk`、`.apkm`、`.zip` 都能直接拖，程序自己解包，按包名把分片合成一组一起装
 - **不打开程序也能装**：把 APK 拖到 `DroidPilot.exe`（或 `DroidPilot.app`）图标上松手即可；命令行 `DroidPilot.exe 某应用.apk` 同样生效
 
 ![安装中](docs/screenshots-mac/20-drop-progress-mac.png)
