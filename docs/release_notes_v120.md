@@ -36,7 +36,7 @@
 
 ### 5. 下载
 
-- **Windows x64**：`DroidPilot-Windows-x64-v1.2.0.exe`，双击运行；首次 SmartScreen →「更多信息 → 仍要运行」
+- **Windows x64**：`DroidPilot-Windows-x64-v1.2.0.exe`（⚠️ 打包机本次离线，exe 稍后追加到本页；已加壳产物与脚本就绪）。Windows 用户可先用 v1.1.0 的 exe
 - **macOS Apple Silicon**：`DroidPilot-macOS-arm64-v1.2.0.zip`，解压拖进"应用程序"；首次被拦：右键 → 打开，或 `xattr -dr com.apple.quarantine /Applications/DroidPilot.app`
 
 内置 adb 37.0.3 + scrcpy 5.1，不用装 Python / SDK / 配环境变量。

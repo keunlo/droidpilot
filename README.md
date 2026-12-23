@@ -162,6 +162,8 @@ python skill/droidpilot/dp.py adv freeze --args '{"package":"com.foo"}'
 ### Windows
 下载 `DroidPilot-Windows-x64-v1.2.0.exe`，双击运行。首次 SmartScreen 提示选「更多信息 → 仍要运行」。
 
+> v1.2.0 发布时 Windows 构建机（DESKTOP-GPPG24F）离线，exe 暂未上传；已加壳的 Windows 产物目录与打包脚本都就绪，机器一上线即补到同一个 Release。Windows 用户可先用 v1.1.0 的 exe，或等 exe 上传后再更新。
+
 ### macOS（Apple Silicon）
 下载 `DroidPilot-macOS-arm64-v1.2.0.zip`，解压得到 `DroidPilot.app`，拖进"应用程序"。首次打开若被 Gatekeeper 拦住：右键 → 打开，或
 
