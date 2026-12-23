@@ -6,8 +6,9 @@
 
 Windows 是一个单文件 `DroidPilot.exe`，macOS 是一个 `DroidPilot.app`（Apple Silicon）。**不用装 Python、不用装 Android SDK、不用配 adb 环境变量**——adb 37.0.3 与 scrcpy 5.1 都已经打包在里面了。
 
-当前版本：**v1.2.0**
+当前版本：**v1.3.0**
 
+- **浏览器版 / Docker**：装进一台机器或一个容器，局域网里任何能开网页的设备——手机、平板、另一台电脑——打开浏览器就能看画面、点屏幕、装应用、敲命令，多设备不用装客户端
 - 5 组 12 页的重新分类 + 全功能搜索（⌘K / Ctrl+K）
 - **36 项能力矩阵**：连上设备先探系统版本，做不到的功能按钮直接置灰并写明原因（"需要 Android 11 及以上，当前是 Android 9"），不再让你点了报错才知道
 - **开放 API + 专用 Skill**：本机 HTTP 接口 + 一个零依赖客户端，其他 AI / 脚本可以直接操作设备
@@ -142,7 +143,81 @@ python skill/droidpilot/dp.py adv freeze --args '{"package":"com.foo"}'
 
 ---
 
-## 三、发布前实测（不是"应该能用"）
+## 三、浏览器版 / Docker（v1.3.0 新增）
+
+不想装客户端，或者要给多台设备、多个人一起用，就把 DroidPilot 跑成网页服务：一台机器（Mac / Windows / Linux / NAS / 服务器）装上去，同一局域网里任何浏览器打开地址就能调试设备。
+
+![Web 版仪表盘](docs/screenshots/14-web-dashboard.png)
+
+- 左侧是设备实时画面（MJPEG），右侧四个页签：**应用 / 终端 / 日志 / 系统**
+- 画面支持：点击=轻触、拖动=滑动、双击、右键=长按、键盘方向键 / 回车 / 退格映射成按键；键位条有返回 / 主页 / 多任务 / 电源 / 音量
+- 「全屏画面」只留屏幕，其余全部隐藏（Esc 退出）；也可以直接访问 `?zen=1` 进全屏
+- 应用页可以直接上传 APK 安装、逐条卸载；终端页是真的 `adb shell`；日志页实时 logcat（可过滤、可暂停）；系统页是设备信息 + 36 项能力矩阵（不支持的置灰并写明原因）
+- **一个设备只采一份画面，可以同时开很多浏览器看**：服务端每台设备只跑一个取帧线程，N 个观众共享，不会因为谁没关页面把别人挤成黑屏
+
+![全屏画面](docs/screenshots/15-web-zen.png)
+
+应用页（上传安装 / 卸载）：
+
+![Web 应用](docs/screenshots/16-web-apps.png)
+
+终端、日志、系统：
+
+![Web 终端](docs/screenshots/17-web-shell.png)
+
+![Web 日志](docs/screenshots/18-web-logs.png)
+
+![Web 系统与能力矩阵](docs/screenshots/19-web-sys.png)
+
+### 三种起法
+
+**1）桌面版顺手开（不装 Docker）**
+
+```bash
+# macOS：在应用包里跑；Windows 用 DroidPilot.exe --web ...
+/Applications/DroidPilot.app/Contents/MacOS/DroidPilot --web --web-port 8080
+# 打开 http://本机IP:8080/?token=终端里打印的那串
+```
+
+**2）Docker，只走网络连设备（推荐给 NAS / 服务器）**
+
+```bash
+gunzip -c DroidPilot-Web-docker-arm64-v1.3.0.tar.gz | docker load   # Apple Silicon / ARM
+gunzip -c DroidPilot-Web-docker-amd64-v1.3.0.tar.gz | docker load   # Intel / AMD
+
+docker run -d --name droidpilot -p 8080:8080 \
+  -e DP_TOKEN=换成你自己的口令 droidpilot-web:1.3.0
+```
+
+> amd64 的镜像标签是 `droidpilot-web:1.3.0-amd64`，上面命令里的镜像名按你加载的那个换。
+
+设备要先用无线调试或 `adb tcpip 5555` 暴露到网络上，然后在网页顶部输入 `IP:5555` 点「连接」。
+
+**3）Docker，要直接读 USB 插着的设备**
+
+```bash
+docker run -d --name droidpilot --privileged \
+  -v /dev/bus/usb:/dev/bus/usb \
+  -p 8080:8080 -e DP_TOKEN=换成你自己的口令 droidpilot-web:1.3.0
+```
+
+宿主机本来就在跑 `adb`（比如装了 Android SDK）的话，容器可以省掉 USB 直通，直接借宿主的 adb server：
+
+```bash
+# Linux 记得加 --add-host=host.docker.internal:host-gateway
+docker run -d --name droidpilot -p 8080:8080 \
+  -e DP_TOKEN=口令 -e ADB_SERVER_SOCKET=tcp:host.docker.internal:5037 \
+  droidpilot-web:1.3.0
+```
+
+### 安全提醒（这条别跳过）
+
+- 服务默认监听 `0.0.0.0`，也就是**同一网段的人都能访问**。默认会随机生成令牌并打印在启动日志里；令牌可走 `Authorization: Bearer`、`X-DP-Token`、`?token=` 或 cookie
+- 想完全关掉鉴权：`--web-token none`；或者 `-e DP_TOKEN=` 留空（不推荐）
+- 不要把端口直接映射到公网。要给外网用，请套一层带 HTTPS 与登录的反向代理（Nginx / Caddy / Cloudflare Tunnel）
+- 一个令牌等于设备的完全控制权（能 shell、能装应用、能卸载）。谁拿到令牌，谁就拥有这台手机的管理员级操作能力
+
+## 四、发布前实测（不是"应该能用"）
 
 | 测试 | 内容 | 结果 |
 | --- | --- | --- |
@@ -152,20 +227,26 @@ python skill/droidpilot/dp.py adv freeze --args '{"package":"com.foo"}'
 | API 回归 | 全部端点 + 鉴权 + 错误码 | **50/50** |
 | 命令级回归 | mock adb 设备，60 项写操作与失败分支 | **60/60** |
 | 界面自检 | 12 页全部按钮可点、弹窗可开、无运行时异常 | **177 按钮 / 15 弹窗 / 0 异常** |
+| 浏览器版（容器内真机） | Docker 里对真机跑：健康检查、设备列表、截图、shell、input tap、logcat、APK 上传安装、卸载、应用列表 | **全部通过** |
+| 浏览器版并发 | 两个浏览器同时拉流（480px / 720px）各 5 秒 | 各 14 帧、内存 45MB、CPU 25% |
+| 双架构镜像 | arm64 与 amd64 镜像分别构建并实跑（amd64 通过宿主 adb server 看到设备） | 通过 |
 
 测试中真实修掉的问题包括：`input motionevent` 在 API 28 不存在（改为自动退回 swipe）、`svc power stayon` 在电视上被 kill（退出码 137，改走 `stay_on_while_plugged_in`）、电视不支持建用户（改成明确中文拒绝）、能力矩阵首次调用因 adb server 未就绪返回全灰、应用名解析退化成包名末段。
 
 ---
 
-## 四、安装
+## 五、安装
 
 ### Windows
-下载 `DroidPilot-Windows-x64-v1.2.0.exe`，双击运行。首次 SmartScreen 提示选「更多信息 → 仍要运行」。
+下载 `DroidPilot-Windows-x64-v1.3.0.exe`，双击运行（单文件，免安装）。首次 SmartScreen 提示选「更多信息 → 仍要运行」。
 
-> v1.2.0 发布时 Windows 构建机（DESKTOP-GPPG24F）离线，exe 暂未上传；已加壳的 Windows 产物目录与打包脚本都就绪，机器一上线即补到同一个 Release。Windows 用户可先用 v1.1.0 的 exe，或等 exe 上传后再更新。
+> 这个 exe 是在 macOS 上交叉编译出来的：Windows 侧代码同样做了加固处理，再由 Windows 版 CPython 在 Wine 容器里打成单文件。
+>
+> **已经验到的**：PE 结构正确（x86-64 GUI 子系统）、`adb.exe` / `scrcpy` / Qt 平台插件 / 图标字体全部在包内、启动后 `--api` 模式正常返回 `/v1/health` 与鉴权错误码。
+> **没验到的**：图形界面。Wine 6 跑不起 Qt 6.8 的窗口栈（连一个空 `QLabel` 都会崩），所以界面只能在你真的 Windows 上第一次打开时确认。如果打不开或哪里不对劲，把报错发到 Issue，我按你机器的日志修。急用可以先回退上一版原生编译的 v1.1.0 exe。
 
 ### macOS（Apple Silicon）
-下载 `DroidPilot-macOS-arm64-v1.2.0.zip`，解压得到 `DroidPilot.app`，拖进"应用程序"。首次打开若被 Gatekeeper 拦住：右键 → 打开，或
+下载 `DroidPilot-macOS-arm64-v1.3.0.zip`，解压得到 `DroidPilot.app`，拖进"应用程序"。首次打开若被 Gatekeeper 拦住：右键 → 打开，或
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/DroidPilot.app
@@ -176,7 +257,7 @@ xattr -dr com.apple.quarantine /Applications/DroidPilot.app
 
 ---
 
-## 五、利弊、限制、责任（请在用之前读完）
+## 六、利弊、限制、责任（请在用之前读完）
 
 **好处**
 
@@ -201,10 +282,11 @@ xattr -dr com.apple.quarantine /Applications/DroidPilot.app
 
 ---
 
-## 六、版本历史
+## 七、版本历史
 
 | 版本 | 日期 | 主要变化 |
 | --- | --- | --- |
+| v1.3.0 | 2026-12-23 | 新增**浏览器版 / Docker**：网页里投屏 + 触控 + 按键 + 上传装应用 + shell + logcat + 能力矩阵，多观众共享一路取帧；桌面程序加 `--web`；提供 arm64 / amd64 双架构镜像；Windows exe 改为在本机交叉编译产出 |
 | v1.2.0 | 2026-12-23 | 5 组 12 页重新分类 + 全局搜索；36 项能力矩阵与按钮置灰（不支持就点不动并说明原因）；开放 API（23 个端点，Bearer 鉴权，仅本机）+ 零依赖 Skill；真机矩阵 84/84 ×2（Android 14 模拟器、Android 9 电视）；修掉 motionevent / 常亮 / 多用户 / 首枪能力矩阵 / 应用名解析等真实兼容问题 |
 | v1.1.0 | 2026-12-23 | 新增「高级」页：一键激活、设备管理员、权限与 AppOps、冻结解冻、多用户、系统微调、截图录屏、Fastboot；写操作失败回显设备原话 |
 | v1.0.4 | 2026-12-22 | 拖放安装 APK（整窗高亮 + 进度 + 结果）；双端重新出包 |
@@ -217,6 +299,6 @@ xattr -dr com.apple.quarantine /Applications/DroidPilot.app
 
 ---
 
-## 七、说明
+## 八、说明
 
 本仓库**只提供编译好的可执行程序**与使用文档，不包含源码；程序做了代码保护。请勿反编译、二次打包或用于商业分发。反馈与问题请开 Issue。

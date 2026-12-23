@@ -1,0 +1,4 @@
+1572ee135eb7019813594346a5e758ace991dfc3ca1985a3732d991fb64c0d9c  DroidPilot-Windows-x64-v1.3.0.exe
+aa9b487c00be4f9a769f0627cfa2ca1858ff595fd5373853951b5d7000d5170e  DroidPilot-macOS-arm64-v1.3.0.zip
+bd04c799dd782e78daf7bd6461e402ae6b99725251f84bca7e6914278a1cfc97  DroidPilot-Web-docker-arm64-v1.3.0.tar.gz
+5340674ad964682f5babc7fce4d051988ba825180809e0f5ca100e7fb2d3f8a6  DroidPilot-Web-docker-amd64-v1.3.0.tar.gz
